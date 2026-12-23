@@ -335,14 +335,11 @@ Alpha. Not yet recommended for high-stakes branches. The verify gate is the safe
 
 ## CI
 
-Crow CI runs `.woodpecker.yaml` on pull requests and pushes to the default branch.
-`.github/workflows/ci.yml` runs the same checks and starts only by hand. On
-`python:3.12-bookworm` it installs the package with its `dev` extras, then runs
-`ruff check .`, `mypy src` and `python -m pytest -q`. GitHub, the LLM providers
-and every notifier are mocked in the tests, so the pipeline needs no secrets.
-`tests/test_qa_browse_smoke.py` skips itself because the CI image has no `browse`
-binary. A green `ci/crow/pr/woodpecker` status on a pull request's head commit
-is the merge check.
+GitHub Actions runs `.github/workflows/ci.yml` on pull requests and on pushes to `main`.
+On `python:3.12-bookworm` it installs the package with its `dev` extras, then runs
+`ruff check .`, `mypy src` and `python -m pytest -q`. GitHub, the LLM providers and every
+notifier are mocked in the tests, so the workflow needs no secrets.
+`tests/test_qa_browse_smoke.py` skips itself because the CI image has no `browse` binary.
 
 ## Contributing
 
