@@ -1,0 +1,15 @@
+# Crow CI: lint, type check and tests on every push and pull request.
+# No secrets; GitHub, LLM and notification calls are mocked in the tests.
+steps:
+  quality:
+    image: python:3.12-bookworm
+    commands:
+      - pip install --quiet -e ".[dev]"
+      - ruff check .
+      - mypy src
+      - python -m pytest -q
+when:
+  - event: pull_request
+  - event: push
+    branch: ${CI_REPO_DEFAULT_BRANCH}
+  - event: manual
