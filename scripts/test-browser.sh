@@ -14,7 +14,26 @@ git init -q "$work/gstack"
 git -C "$work/gstack" fetch -q --depth=1 https://github.com/garrytan/gstack.git "$ref"
 git -C "$work/gstack" checkout -q --detach "$ref"
 test "$(git -C "$work/gstack" rev-parse HEAD)" = "$ref"
-(cd "$work/gstack" && bun install && bun playwright install chromium)
+(cd "$work/gstack" && bun install)
+if [[ -z "${GSTACK_CHROMIUM_PATH:-}" ]]; then
+  GSTACK_CHROMIUM_PATH=$(command -v chromium || command -v google-chrome || true)
+fi
+if [[ -n "$GSTACK_CHROMIUM_PATH" ]]; then
+  test -x "$GSTACK_CHROMIUM_PATH"
+  "$GSTACK_CHROMIUM_PATH" --version
+  # Pinned gstack consults GSTACK_CHROMIUM_PATH only in headed mode.
+  # Point its private headless slot at the selected browser for this run.
+  shell=$(cd "$work/gstack" && node -p \
+    'require("./node_modules/playwright-core/lib/server/registry/index.js").registry.findExecutable("chromium-headless-shell").executablePath()')
+  [[ "$shell" == "$PLAYWRIGHT_BROWSERS_PATH/"* ]]
+  mkdir -p "$(dirname "$shell")"
+  export QA_TEST_CHROMIUM="$GSTACK_CHROMIUM_PATH"
+  printf '%s\n' '#!/bin/sh' 'exec "$QA_TEST_CHROMIUM" "$@"' > "$shell"
+  chmod 700 "$shell"
+  unset GSTACK_CHROMIUM_PATH
+else
+  (cd "$work/gstack" && bun playwright install chromium)
+fi
 export BROWSE_SERVER_SCRIPT="$work/gstack/browse/src/server.ts"
 export BROWSE_STATE_FILE="$work/state.json"
 export QA_BROWSE_BIN="$work/browse"

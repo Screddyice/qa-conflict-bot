@@ -367,4 +367,4 @@ blast radius — cover it with a test first. Agent instructions live in `CLAUDE.
 
 ### Browser tests in a clean checkout
 
-With the Python dev dependencies installed, run `bash scripts/test-browser.sh`. It fetches pinned gstack and installs Chromium for the test run. It uses Bun or installs it temporarily with npm. To use an existing gstack launcher with pytest, set `QA_BROWSE_BIN` to its absolute path.
+With the Python dev dependencies installed, run `bash scripts/test-browser.sh`. It fetches pinned gstack and uses an executable from `GSTACK_CHROMIUM_PATH`, `chromium` or `google-chrome` on PATH, or a private Playwright install if none is available. It uses Bun or installs it temporarily with npm. To use an existing gstack launcher with pytest, set `QA_BROWSE_BIN` to its absolute path.
