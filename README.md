@@ -364,3 +364,7 @@ pr-conflict-bot --help
 
 The bot pushes to real PR branches, so any change to the resolution or push path is high
 blast radius — cover it with a test first. Agent instructions live in `CLAUDE.md`.
+
+### Browser tests in a clean checkout
+
+With the Python dev dependencies installed, run `bash scripts/test-browser.sh`. It fetches pinned gstack and installs Chromium for the test run. It uses Bun or installs it temporarily with npm. To use an existing gstack launcher with pytest, set `QA_BROWSE_BIN` to its absolute path.
