@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import logging
 import os
@@ -101,6 +102,10 @@ async def _run(cfg: Config, num_workers: int = 2) -> None:
 
 
 def main() -> int:
+    argparse.ArgumentParser(
+        prog="pr-conflict-bot",
+        description="Start the GitHub webhook server and workers using environment configuration.",
+    ).parse_args()
     try:
         cfg = load_from_env()
     except ConfigError as e:
