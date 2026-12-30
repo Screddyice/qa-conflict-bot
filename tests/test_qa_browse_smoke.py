@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 import socket
 import subprocess
@@ -10,7 +11,7 @@ import pytest
 
 from pr_conflict_bot.qa.browse import SubprocessBrowse
 
-_BROWSE = shutil.which("browse")
+_BROWSE = os.environ.get("QA_BROWSE_BIN") or shutil.which("browse")
 
 pytestmark = pytest.mark.skipif(_BROWSE is None, reason="browse binary not installed on this host")
 
@@ -27,7 +28,7 @@ async def test_real_browse_captures_a_page(tmp_path: Path) -> None:
     (tmp_path / "index.html").write_text("<h1 id='t'>Hello QA</h1>")
     port = _free_port()
     server = subprocess.Popen(
-        ["python3", "-m", "http.server", str(port)], cwd=tmp_path,
+        ["python3", "-m", "http.server", str(port), "--bind", "127.0.0.1"], cwd=tmp_path,
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     try:
